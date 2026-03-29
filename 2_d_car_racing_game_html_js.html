@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>2D Car Racing Game</title>
+    <style>
+        body {
+            margin: 0;
+            background: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            background: #555;
+            border: 3px solid white;
+        }
+        .info {
+            position: absolute;
+            top: 10px;
+            color: white;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="info">Use ⬅️ ➡️ arrow keys to move</div>
+<canvas id="gameCanvas" width="600" height="600"></canvas>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Player car
+    let car = {
+        x: 180,
+        y: 500,
+        width: 40,
+        height: 70,
+        speed: 5
+    };
+
+    // Enemy car
+    let enemy = {
+        x: Math.random() * 360,
+        y: -100,
+        width: 40,
+        height: 70,
+        speed: 4
+    };
+
+    let score = 0;
+    let gameOver = false;
+
+    // Controls
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" && car.x > 0) {
+            car.x -= car.speed;
+        }
+        if (e.key === "ArrowRight" && car.x + car.width < canvas.width) {
+            car.x += car.speed;
+        }
+    });
+
+    function drawCar(x, y, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, 40, 70);
+    }
+
+    function drawRoad() {
+        ctx.fillStyle = "#333";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "white";
+        ctx.setLineDash([20, 15]);
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, 0);
+        ctx.lineTo(canvas.width / 2, canvas.height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    function detectCollision(a, b) {
+        return (
+            a.x < b.x + b.width &&
+            a.x + a.width > b.x &&
+            a.y < b.y + b.height &&
+            a.y + a.height > b.y
+        );
+    }
+
+    function gameLoop() {
+        if (gameOver) {
+            ctx.fillStyle = "white";
+            ctx.font = "30px Arial";
+            ctx.fillText("GAME OVER", 100, 300);
+            ctx.font = "20px Arial";
+            ctx.fillText("Score: " + score, 150, 340);
+            return;
+        }
+
+        drawRoad();
+        drawCar(car.x, car.y, "red");
+        drawCar(enemy.x, enemy.y, "blue");
+
+        enemy.y += enemy.speed;
+
+        if (enemy.y > canvas.height) {
+            enemy.y = -100;
+            enemy.x = Math.random() * 360;
+            score++;
+        }
+
+        if (detectCollision(car, enemy)) {
+            gameOver = true;
+        }
+
+        ctx.fillStyle = "white";
+        ctx.font = "16px Arial";
+        ctx.fillText("Score: " + score, 10, 20);
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+</script>
+
+</body>
+</html>
